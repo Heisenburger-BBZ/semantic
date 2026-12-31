@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Creates the next SemVer tag from the latest commit message.
+if git tag --points-at HEAD --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -q .; then
+  printf 'No tag: this commit is already versioned.\n'
+  exit 0
+fi
 
 current_tag=$(git describe --tags --match 'v[0-9]*.[0-9]*.[0-9]*' --abbrev=0 2>/dev/null || printf 'v0.0.0')
 if [[ ! "$current_tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
@@ -15,8 +18,8 @@ patch=${BASH_REMATCH[3]}
 message=$(git log -1 --pretty=%B)
 subject=$(git log -1 --pretty=%s)
 
-# A non-conventional commit must not silently create a release tag.
-if [[ ! "$subject" =~ ^([a-z]+)(\([^)]*\))?(!)?:[[:space:]] ]]; then
+conventional_commit_regex='^([a-z]+)(\([^)]*\))?(!)?:[[:space:]]'
+if [[ ! "$subject" =~ $conventional_commit_regex ]]; then
   printf 'No tag: commit is not a Conventional Commit: %s\n' "$subject"
   exit 0
 fi
@@ -50,4 +53,7 @@ if [[ "${DRY_RUN:-0}" == 1 ]]; then
 else
   git tag -a "$new_tag" -m "$subject"
   printf 'Created tag %s\n' "$new_tag"
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    printf 'tag=%s\n' "$new_tag" >> "$GITHUB_OUTPUT"
+  fi
 fi
