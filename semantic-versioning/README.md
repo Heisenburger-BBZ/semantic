@@ -74,4 +74,6 @@ Linting reports issues without automatically fixing files.
 
 ## Continuous Integration
 
-Pull requests targeting `main` run the unit tests, E2E tests, and linter in parallel. Pushes to `main` run the same checks, then create and push a semantic version tag with `scripts/semantic-version-tag.sh` only when all checks pass.
+The [CI/CD workflow](../.github/workflows/ci.yml) runs on pull requests and pushes to `master`. Unit tests, linting and a Trivy security scan run in parallel. The scan checks all npm lockfiles in this folder, including development dependencies, and fails on HIGH or CRITICAL vulnerabilities, which blocks the build and tagging. Its report appears in the job log, the run summary and the `trivy-report` artifact. Once all three pass, GitHub Actions builds the app and saves `dist` as the `production-build` artifact. Playwright tests that artifact in Chromium, Firefox and WebKit.
+
+Only successful pushes to `master` can publish a version tag. The [tagging script](../scripts/semantic-version-tag.sh) uses the latest commit message: `fix:` or `perf:` increments the patch version, `feat:` the minor version, and a breaking change the major version. Use a Conventional Commit title when squash-merging. Re-running the workflow on an already versioned commit does not create another tag.

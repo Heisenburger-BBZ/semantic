@@ -1,0 +1,9 @@
+{
+  "name": "security-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test lockfile for the Trivy proof of function. Not part of the application.",
+  "dependencies": {
+    "minimist": "1.2.5"
+  }
+}
